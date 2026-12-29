@@ -165,7 +165,7 @@ def wedge_filament_profile(
     center = -radius * math.cos(values[ParameterName.CONTACT_ANGLE])
     half_chord = np.sqrt(np.maximum(0.0, radius**2 - (height - center) ** 2))
     distance = (3.0 * center - height) / SQRT3
-    width = np.clip(half_chord + distance, 0.0, 2.0 * half_chord)
+    width: FloatArray = np.clip(half_chord + distance, 0.0, 2.0 * half_chord)
     return np.where(height >= 0.0, width / geometry.layer_width_ratio, 0.0)
 
 

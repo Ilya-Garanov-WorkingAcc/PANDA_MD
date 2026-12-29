@@ -18,7 +18,7 @@ try:
     import matplotlib.pyplot as plt
     from matplotlib.axes import Axes
     from matplotlib.backend_bases import FigureCanvasBase
-    from matplotlib.colors import ListedColormap
+    from matplotlib.colors import ListedColormap, to_rgba
     from matplotlib.figure import Figure
 except ImportError as error:  # pragma: no cover — checked by a test without matplotlib
     raise MissingDependencyError("plots need matplotlib; run pip install 'panda-md[plot]'") from error
@@ -120,7 +120,7 @@ def plot_stability(diagram: StabilityDiagram, ax: Axes | None = None) -> Axes:
         [[names.index(name) if name is not None else -1 for name in row] for row in diagram.stable_shapes], dtype=float
     )
     palette = plt.get_cmap("tab20", max(len(names), 1))
-    colors = [EMPTY_CELL_COLOR, *[palette(index) for index in range(len(names))]]
+    colors = [to_rgba(EMPTY_CELL_COLOR), *[palette(index) for index in range(len(names))]]
     axes.pcolormesh(
         np.asarray(diagram.volume_fractions),
         np.asarray(diagram.length_ratios),
