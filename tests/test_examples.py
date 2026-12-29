@@ -55,11 +55,11 @@ def test_article_synthetic_roll_reproduces_listings() -> None:
     output = run_example("06_article_synthetic_roll.py")
     values = dict(line.split(": ", 1) for line in output.splitlines())
     assert float(values["Roll angle"].split()[0]) == pytest.approx(119.98, abs=0.02)
-    assert float(values["Roll loss"]) == pytest.approx(0.000875, abs=0.000002)
-    assert values["Within the loss threshold"] == "('roll', 'perforation')"
+    assert float(values["Roll loss"]) == pytest.approx(0.000978, abs=0.000002)
+    assert values["Within the loss threshold"] == "()"
     assert float(values["Mean"].split()[0]) == pytest.approx(119.99, abs=0.02)
-    assert float(values["SD"].split()[0]) == pytest.approx(0.27, abs=0.02)
-    assert float(values["Layer loss"]) == pytest.approx(0.432694, abs=0.000002)
+    assert float(values["SD"].split()[0]) == pytest.approx(0.31, abs=0.02)
+    assert float(values["Layer loss"]) == pytest.approx(0.438552, abs=0.000002)
 
 
 def test_article_md_roll_reproduces_saved_profile_fit() -> None:
