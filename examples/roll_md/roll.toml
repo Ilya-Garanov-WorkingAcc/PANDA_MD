@@ -10,5 +10,6 @@ input = "roll_md_profiles.npz"
 [fit]
 shape = "roll"
 density_bulk_per_nm3 = 33.10
+starts_per_parameter = 20
 blocks = true
 output = "result.json"

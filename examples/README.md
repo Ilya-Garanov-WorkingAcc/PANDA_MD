@@ -30,9 +30,27 @@ python examples/roll_md/fit.py
 panda run examples/roll_md/roll.toml
 ```
 
-- **Listings 1–3.** The synthetic script reads `data/how_to_use_roll_blocks.npz` and fits eight independent
-  realisations of a roll generated at 120°, ρ_bulk = 30 nm⁻³ and φ = 0.40. The mean profile gives 119.98° and an
-  L₁ loss of 0.000875. The roll and perforation fall within the loss threshold. The individual fits give a mean
-  of 119.99° and a sample standard deviation of 0.27°.
-- **Saved MD roll and listings 7–8.** The Python fit and both CLI commands use ten saved 1 ns block profiles.
-  The input files, exact command from listing 7 and expected output are in the [MD example](roll_md/README.md).
+- **Listings 1–3.** The script loads eight independent synthetic roll profiles from `data/how_to_use_roll_blocks.npz`.
+  The 8 × 16 nm slit has an input angle of 120°, ρ_bulk = 30 nm⁻³, φ = 0.50 and δ = 0.03. The saved realisations
+  use seeds 100–107, Poisson noise of 0.005 and 200 bin-averaged densities each. With φ fixed and 20 starting points
+  per free parameter, the fit to the mean profile gives **119.98°** and an L₁ loss of **0.000978**. Perforation has
+  a 3.9% higher loss (0.001016), so no other shape falls within the 2% threshold. The eight fitted angles have a
+  mean of **119.99°** and a sample standard deviation of **0.31°**.
+- **Saved MD roll and listings 7–8.** The Python script and TOML file use 20 starting points per free parameter.
+  The fit to the mean profile gives 115.2°, δ = 0.029 and an L₁ loss of 0.032157. The ten 1 ns blocks give a mean of
+  115.5° and a sample standard deviation of 1.5°. See the [MD example](roll_md/README.md) for the inputs and commands.
+
+### Figures 2 and 4
+
+Run these commands from the repository root to reproduce the synthetic comparison and the MD roll figure.
+
+```sh
+python -m pip install "panda-md[plot]==0.1.3" "red-molsim==0.2.0"
+python examples/figures/how_to_use_panda.py
+python examples/figures/plot_roll_md.py --red
+```
+
+Both scripts write PDF, PNG and numerical results to `examples/figures/demo_results/`. Figure 4 uses the saved
+0–10 ns profiles for the early angles, the 10–20 ns profiles for the fit, and the supplied render and slice at
+20 ns. The `--red` option adds the equilibration cutoff. The figure script reads the unrounded bulk-density
+estimate from the metadata, while the listing uses 33.10 nm⁻³.

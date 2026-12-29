@@ -12,7 +12,7 @@ def main() -> None:
     profiles = ProfileSet.load(directory / "roll_md_profiles.npz")
     roll = SlitPore.model_validate(metadata["pore"]).interface("roll")
 
-    fit = roll.fit(profiles.mean(), density_bulk_per_nm3=33.10)
+    fit = roll.fit(profiles.mean(), density_bulk_per_nm3=33.10, starts_per_parameter=20)
     blocks = fit_blocks(roll, profiles, fit.spec)
     print(f"Mean-profile angle: {fit.values['theta']:.1f} deg")
     print(f"Delta: {fit.values['delta']:.3f}")
