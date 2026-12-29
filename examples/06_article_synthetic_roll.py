@@ -8,9 +8,9 @@ def main() -> None:
     profiles = ProfileSet.load("examples/data/how_to_use_roll_blocks.npz")
     profile = profiles.mean()
     roll = pore.interface("roll")
-    spec = FitSpec(density_bulk_per_nm3=30.0, fixed={"phi": 0.40})
+    spec = FitSpec(density_bulk_per_nm3=30.0, fixed={"phi": 0.50}, starts_per_parameter=20)
 
-    fit = roll.fit(profile, density_bulk_per_nm3=30.0, fixed={"phi": 0.40})
+    fit = roll.fit(profile, density_bulk_per_nm3=30.0, fixed={"phi": 0.50}, starts_per_parameter=20)
     curved_shapes = [name for name in pore.shape_names() if name != "layer"]
     ranked = compare_shapes(pore, profile, spec, shape_names=curved_shapes)
     # The layer has no free parameters once phi is fixed.
@@ -22,7 +22,7 @@ def main() -> None:
 
     replicates = fit_blocks(roll, profiles, spec)
     print(f"Mean: {replicates.mean('theta'):.2f} deg")
-    print(f"SD: {replicates.std('theta'):.2f} deg")
+    print(f"SD: {replicates.std('theta'):.2g} deg")
     print(f"Layer loss: {layer.best.loss:.6f}")
 
 
