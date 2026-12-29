@@ -104,7 +104,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # Greek letters and math symbols in str
 "examples/build_test_notebook.py" = ["E501"]  # markdown tables of the notebook cells
 
 [tool.mypy]
-python_version = "3.10"
+# Use the active interpreter's version so mypy can interpret the installed NumPy stubs.
 strict = true
 files = ["src", "tests", "validation"]
 warn_unreachable = true
@@ -112,8 +112,4 @@ plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 module = ["MDAnalysis", "MDAnalysis.*"]  # MDAnalysis ships no type annotations
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = ["tomli"]  # needed on Python 3.10 only; mypy checks the 3.10 branch, the dev environment is newer
 ignore_missing_imports = true

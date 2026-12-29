@@ -316,7 +316,7 @@ class SquareFilamentTwoWallsOneCorner(SquareShape):
         radius, offset, _ = self.dimensions(values)
         height = coordinate - self.floor(values)
         half_chord = np.sqrt(np.maximum(radius**2 - (height - offset) ** 2, 0.0))
-        width = np.clip(half_chord + offset, 0.0, 2.0 * half_chord)
+        width: FloatArray = np.clip(half_chord + offset, 0.0, 2.0 * half_chord)
         return np.where(height >= 0.0, width / geometry.layer_width_ratio, 0.0)
 
     def surface_terms(self, geometry: SquareGeometry, values: ParameterValues) -> SurfaceTerms:
