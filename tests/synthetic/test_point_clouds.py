@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from panda_md import ArrayTrajectory, InterfaceModel, SlitPore, SquarePore, density_profile
+from panda_md import ArrayTrajectory, InterfaceModel, SlitPore, density_profile
 from panda_md.core.centering import axis_position
 from panda_md.core.errors import NotDerivedError, PandaWarning
 from panda_md.core.types import FloatArray
@@ -97,14 +97,6 @@ def test_map_needs_a_shape_with_an_axis_and_survives_saving(tmp_path: Path) -> N
     density = density_map(trajectory, found, "liquid", shape="roll", bins=(10, 12))
     density.save(tmp_path / "map.npz")
     assert DensityMap.load(tmp_path / "map.npz").model_dump_json() == density.model_dump_json()
-
-
-def test_point_clouds_exist_only_for_slit_shapes() -> None:
-    square = SquarePore(side_nm=6.0, length_nm=12.0, layer_width_nm=6.0)
-    with pytest.raises(NotDerivedError, match="only for slit shapes"):
-        synthetic_trajectory(
-            square.interface("droplet_w1c0"), {"theta": 140.0, "delta": 0.0, "phi": 0.05}, density_bulk_per_nm3=30.0
-        )
 
 
 @pytest.mark.parametrize(
@@ -272,16 +264,6 @@ def test_bulk_density_ignores_single_dense_bins_in_the_core() -> None:
     density = DensityMap(length_edges_nm=np.linspace(0.0, 8.0, 11), height_edges_nm=edges, density_per_nm3=rows,
                          frame="pore", axis_centered=False, frame_count=1, selection="test")  # fmt: skip
     assert density.bulk_density() == pytest.approx(3.0)
-
-
-def test_density_map_rejects_a_pore_without_a_length_axis() -> None:
-    from panda_md import TrianglePore
-    from panda_md.core.errors import PandaError
-
-    trajectory = ArrayTrajectory(positions_nm=np.zeros((1, 2, 3)) + 1.0, boxes_nm=[[6.0, 24.0, 24.0]], times_ps=[0.0])
-    pore = TrianglePore(side_nm=12.0, length_nm=6.0, layer_width_nm=24.0)
-    with pytest.raises(PandaError, match="slit"):
-        density_map(trajectory, pore, [0, 1], pore_center_nm=12.0)  # type: ignore[arg-type]
 
 
 def test_bulk_density_is_not_pulled_down_by_smeared_interfaces() -> None:

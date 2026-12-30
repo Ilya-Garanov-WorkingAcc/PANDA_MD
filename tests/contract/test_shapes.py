@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 from scipy.integrate import trapezoid
 
-from panda_md import CylinderPore, SlitPore, SquarePore, TrianglePore
+from panda_md import CylinderPore, SlitPore
 from panda_md.core.enums import ParameterName, Regime
 from panda_md.core.errors import NotDerivedError
 from panda_md.core.model import InterfaceModel
@@ -22,8 +22,6 @@ from panda_md.core.shape import InterfaceShape, regime_of
 PORES: tuple[Pore, ...] = (
     SlitPore(width_nm=8.0, length_nm=16.0),
     SlitPore(width_nm=8.0, length_nm=32.0, base_aspect_ratio=0.4),  # rectangular base (RectCell)
-    SquarePore(side_nm=6.0, length_nm=12.0, layer_width_nm=6.0),
-    TrianglePore(side_nm=6.0, length_nm=12.0, layer_width_nm=6.0),
     CylinderPore(diameter_nm=6.0, length_nm=12.0, layer_width_nm=9.0),
 )
 MODELS = [model for pore in PORES for model in pore.available_interfaces()]
@@ -33,7 +31,7 @@ INTEGRAL_TOLERANCE = 1e-4  # the step at the profile edge gives a trapezoid erro
 CENTER_OF_MASS_TOLERANCE = 1e-4
 SAMPLE_LIMIT = 12
 WALL_LAYERS = (0.0, 0.03)
-VOLUME_FRACTIONS = np.linspace(0.005, 0.995, 400)  # fine: the triangle droplet_w3c0 exists in a ±1.5 % window in φ
+VOLUME_FRACTIONS = np.linspace(0.005, 0.995, 400)
 
 
 def has_contact_angle(model: InterfaceModel) -> bool:

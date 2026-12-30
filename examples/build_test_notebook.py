@@ -28,7 +28,7 @@ table with its expectation and status **PASS / FAIL / SKIP**; the totals are at 
 
 | Part | What is checked | Data |
 |------|-----------------|------|
-| A | synthetic data: parameter recovery for all shapes of the slit, triangle and square; point cloud → profile → fit; stability diagrams; clear errors | none |
+| A | synthetic data: parameter recovery for all shapes of the slit; point cloud → profile → fit; stability diagrams; clear errors | none |
 | B | graphite slit with water and decane: pore dimensions from the walls, profiles (atoms, molecules, liquid centering), fit, shape comparison, blocks, correlation, 2D map with axial centering, saving, CLI | `graphite_decane_tip4p_1.0` (PANDA_Reborn) |
 | C | benzene on the SOLD substrate: a wetting liquid — regime boundary flag | `roughness_2/angles/base` |
 | D | calcite, starting frame: wall search for a thick substrate of different atoms | `calcite_decane_tip4p_sc_2.5_offset` |
@@ -215,33 +215,6 @@ with part("A1. All slit shapes"):
 """)
 
 code("""
-POLYGON_CASES = [  # polygonal pore shapes with a derived profile — points where they exist
-    ("square", "droplet_w1c0", {"theta": 140.0, "delta": 0.02, "phi": 0.05}),
-    ("square", "droplet_w2c0", {"theta": 150.0, "delta": 0.02, "phi": 0.05}),
-    ("square", "droplet_w2c1", {"theta": 115.0, "delta": 0.02, "phi": 0.1}),
-    ("square", "filament_w1c0", {"theta": 130.0, "delta": 0.02, "phi": 0.1}),
-    ("square", "filament_w1c0", {"theta": 60.0, "delta": 0.02, "phi": 0.05}),  # the wetting regime is derived
-    ("square", "capsule_w4c0", {"theta": 160.0, "delta": 0.02, "phi": 0.4}),
-    ("triangle", "droplet_w1c0", {"theta": 140.0, "delta": 0.02, "phi": 0.05}),
-    ("triangle", "filament_w3c0", {"theta": 150.0, "delta": 0.02, "phi": 0.5}),
-    ("triangle", "capsule_w3c0", {"theta": 150.0, "delta": 0.02, "phi": 0.4}),
-]
-POLYGONS = {
-    "square": panda.SquarePore(side_nm=6.0, length_nm=12.0, layer_width_nm=6.0),
-    "triangle": panda.TrianglePore(side_nm=6.0, length_nm=12.0, layer_width_nm=6.0),
-}
-
-with part("A2. Triangular and square pores (shapes with a derived profile)"):
-    for pore_name, shape_name, truth in POLYGON_CASES:
-        model = POLYGONS[pore_name].interface(shape_name)
-        profile = panda.synthetic_profile(model, truth, density_bulk_per_nm3=DENSITY_BULK,
-                                          sampling=ProfileSampling.BIN_AVERAGE)
-        result = model.fit(profile, density_bulk_per_nm3=DENSITY_BULK)
-        error = abs(result.values["theta"] - truth["theta"])
-        check("A2", f"{pore_name}/{shape_name} at θ = {truth['theta']:g}°: θ recovered", error < 1.5,
-              f"fit {result.values['theta']:.2f}°, |Δθ| = {error:.2f}°")
-""")
-code("""
 with part("A3. Noise and shape comparison"):
     roll = SLIT.interface("roll")
     truth = {"theta": 120.0, "delta": 0.03, "phi": 0.4}
@@ -283,9 +256,7 @@ with part("A4. Point cloud → trajectory → wall search → profile → fit"):
 
 code("""
 with part("A5. Stability diagrams"):
-    for pore in (panda.SlitPore(width_nm=4.0, length_nm=8.0),
-                 panda.SquarePore(side_nm=4.0, length_nm=8.0, layer_width_nm=4.0),
-                 panda.TrianglePore(side_nm=4.0, length_nm=8.0, layer_width_nm=4.0)):
+    for pore in (panda.SlitPore(width_nm=4.0, length_nm=8.0),):
         diagram = panda.stability_diagram(pore, contact_angle_deg=140.0, wall_layer=0.0,
                                           volume_fractions=np.linspace(0.05, 0.95, 19),
                                           length_ratios=np.linspace(0.5, 4.0, 15))

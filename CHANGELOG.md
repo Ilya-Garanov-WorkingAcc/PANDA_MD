@@ -3,6 +3,10 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (0.x: the API may still change between minor versions).
 
+## [0.1.4] — 2026-12-30
+
+The CPC distribution includes slit and cylindrical pores. Users of other geometries should use the full development branch or retain 0.1.3. The synthetic roll example now reproduces the manuscript geometry and Figure 2.
+
 ## [0.1.3] — 2026-12-10
 
 ### Added

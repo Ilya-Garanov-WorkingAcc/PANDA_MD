@@ -14,7 +14,7 @@ from pydantic import ValidationError
 from scipy.integrate import trapezoid
 
 import panda_md as panda
-from panda_md import CylinderPore, TrianglePore
+from panda_md import CylinderPore
 from panda_md.cli import main
 from panda_md.cli.options import CommandLineError, load_pore, pore_json
 from panda_md.cli.pipeline import trajectory_pore
@@ -262,8 +262,6 @@ def test_command_line_measures_a_tube_without_dimensions() -> None:
     tube = trajectory_pore(CylinderPore, {"wall_selection": "walls"}, cylinder_trajectory(), select="liquid", start=0.0)
     assert isinstance(tube, CylinderPore)
     assert tube.diameter_nm == pytest.approx(4.0, abs=1e-9)
-    with pytest.raises(CommandLineError, match="missing dimensions of pore 'triangle'"):
-        trajectory_pore(TrianglePore, {"wall_selection": "walls"}, cylinder_trajectory(), select="liquid", start=0.0)
     with pytest.raises(CommandLineError, match="unused"):
         trajectory_pore(
             CylinderPore,

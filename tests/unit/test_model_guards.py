@@ -87,28 +87,6 @@ def test_layer_filling_whole_accessible_width_does_not_exist() -> None:
     assert not layer.is_feasible(delta=0.05, phi=0.9)
 
 
-def test_surface_terms_outside_existence_region_are_a_clear_error() -> None:
-    from panda_md import TrianglePore
-    from panda_md.core.errors import InfeasibleParametersError
-
-    droplet = TrianglePore(side_nm=1.0, length_nm=2.0, layer_width_nm=1.0).interface("droplet_w1c0")
-    values = {"theta": 150.0, "delta": 0.0, "phi": 0.95}  # the droplet does not fit
-    assert not droplet.is_feasible(**values)
-    with pytest.raises(InfeasibleParametersError, match="does not exist"):
-        droplet.surface_terms(**values)
-    with pytest.raises(InfeasibleParametersError, match="does not exist"):
-        droplet.capillary_energy(**values)
-
-
-@pytest.mark.parametrize("shape_name", ["capsule_w3c0", "droplet_w2c0", "droplet_w3c0", "filament_w2c0"])
-def test_round_regime_bound_survives_degree_radian_round_trip(shape_name: str) -> None:
-    """Pre-release audit: degrees(radians(120)) = 119.999…, and θ = 120° was outside the regime [120, 180]."""
-    from panda_md import TrianglePore
-
-    model = TrianglePore(side_nm=4.0, length_nm=8.0, layer_width_nm=6.0).interface(shape_name)
-    model.supported_values({"theta": 120.0, "delta": 0.02, "phi": 0.3})  # no UnsupportedRegimeError
-
-
 def test_regime_gap_bound_has_the_same_tolerance() -> None:
     roll = SlitPore(width_nm=8.0, length_nm=16.0).interface("roll")
     roll.shape.require_supported_contact_angle(90.5 - 1e-12)  # the bound of the gap around 90° also has the tolerance

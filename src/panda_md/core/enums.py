@@ -16,7 +16,7 @@ class Unit(str, Enum):
     """Units of a parameter: what the user gives it in."""
 
     DEGREE = "degree"  # radians inside the formulas
-    PORE_SIZE = "pore_size"  # fractions of the characteristic pore size: H for the slit, a for polygons
+    PORE_SIZE = "pore_size"  # fractions of the characteristic pore size: H for the slit, D for cylinders
     DIMENSIONLESS = "dimensionless"
 
 
@@ -30,7 +30,7 @@ class Regime(str, Enum):
 class Frame(str, Enum):
     """Frame of reference of the profile coordinate."""
 
-    PORE = "pore"  # 0 — pore centre (centroid for polygons)
+    PORE = "pore"  # 0 — pore centre
     LIQUID = "liquid"  # 0 — centre of the analysed liquid (mean over the selected atoms)
 
 

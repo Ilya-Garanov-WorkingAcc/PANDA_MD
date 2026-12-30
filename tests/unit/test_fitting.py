@@ -6,7 +6,7 @@ The profiles are noise-free synthetic data: exact recovery shows that the fittin
 import numpy as np
 import pytest
 
-from panda_md import DensityProfile, FitResult, Frame, Regime, SlitPore, SquarePore
+from panda_md import DensityProfile, FitResult, Frame, SlitPore
 from panda_md.core.errors import (
     EmptyWindowError,
     InfeasibleParametersError,
@@ -67,17 +67,6 @@ def test_result_flags_parameter_at_bound(slit_pore: SlitPore) -> None:
     assert "theta" in result.at_bounds
 
 
-def test_result_flags_regime_boundary(square_pore: SquarePore) -> None:
-    filament = square_pore.interface("filament_w1c0")
-    profile = synthetic_profile(
-        filament, {"theta": 89.0, "delta": 0.02, "phi": 0.05}, density_bulk_per_nm3=DENSITY_BULK
-    )
-    result = filament.fit(profile, fixed={"phi": 0.05}, regime=Regime.NON_WETTING, density_bulk_per_nm3=DENSITY_BULK)
-    assert result.values["theta"] == pytest.approx(90.5, abs=0.01)  # θ ∈ (89.5°, 90.5°) is not computed
-    assert result.at_regime_boundary
-    assert result.at_bounds == ()
-
-
 def test_summary_mentions_flags(slit_pore: SlitPore) -> None:
     result = slit_pore.interface("roll").fit(
         roll_profile(slit_pore, theta=170.0), bounds={"theta": (100.0, 150.0)}, density_bulk_per_nm3=DENSITY_BULK
@@ -126,38 +115,6 @@ def test_parameter_without_influence_is_rejected(slit_pore: SlitPore) -> None:
         droplet.fit(profile, density_bulk_per_nm3=DENSITY_BULK, fixed={"phi": 0.05})
 
 
-def test_angle_range_across_90_is_split_by_regime(square_pore: SquarePore) -> None:
-    filament = square_pore.interface("filament_w1c0")
-    profile = synthetic_profile(
-        filament, {"theta": 60.0, "delta": 0.02, "phi": 0.05}, density_bulk_per_nm3=DENSITY_BULK
-    )
-    result = filament.fit(profile, density_bulk_per_nm3=DENSITY_BULK, fixed={"phi": 0.05})
-    assert result.regime is Regime.WETTING
-    assert result.values["theta"] == pytest.approx(60.0, abs=0.05)
-    assert [alternative.regime for alternative in result.alternatives] == [Regime.NON_WETTING]
-    assert result.alternatives[0].loss > result.loss
-
-
-def test_requested_regime_restricts_search(square_pore: SquarePore) -> None:
-    filament = square_pore.interface("filament_w1c0")
-    profile = synthetic_profile(
-        filament, {"theta": 60.0, "delta": 0.02, "phi": 0.05}, density_bulk_per_nm3=DENSITY_BULK
-    )
-    result = filament.fit(profile, density_bulk_per_nm3=DENSITY_BULK, fixed={"phi": 0.05}, regime=Regime.NON_WETTING)
-    assert result.regime is Regime.NON_WETTING
-    assert result.alternatives == ()
-    assert 90.0 < result.values["theta"] <= 180.0
-
-
-def test_synthetic_profile_refuses_nonexistent_shape(square_pore: SquarePore) -> None:
-    with pytest.raises(InfeasibleParametersError):
-        synthetic_profile(
-            square_pore.interface("filament_w1c0"),
-            {"theta": 60.0, "delta": 0.02, "phi": 0.2},
-            density_bulk_per_nm3=DENSITY_BULK,
-        )
-
-
 def test_user_initial_point_is_used(slit_pore: SlitPore) -> None:
     result = slit_pore.interface("roll").fit(
         roll_profile(slit_pore), initial={"theta": 125.0}, starts_per_parameter=1, density_bulk_per_nm3=DENSITY_BULK
@@ -199,17 +156,6 @@ def test_profile_in_other_units_is_rejected(slit_pore: SlitPore) -> None:
         slit_pore.interface("roll").fit(in_angstrom, density_bulk_per_nm3=DENSITY_BULK)
 
 
-def test_liquid_frame_profile_wider_than_pore_is_rejected(square_pore: SquarePore) -> None:
-    droplet = square_pore.interface("droplet_w1c0")
-    values = {"theta": 140.0, "delta": 0.02, "phi": 0.05}
-    profile = synthetic_profile(droplet, values, density_bulk_per_nm3=DENSITY_BULK, frame=Frame.LIQUID)
-    stretched = profile.model_copy(update={"coordinate_nm": profile.coordinate_nm * 3.0})
-    with pytest.raises(ProfileMismatchError, match="wider than the pore"):
-        droplet.fit(
-            stretched, optimize=["theta"], fixed={"delta": 0.02, "phi": 0.05}, density_bulk_per_nm3=DENSITY_BULK
-        )
-
-
 def test_shape_without_contact_angle_fits_volume_fraction(slit_pore: SlitPore) -> None:
     layer = slit_pore.interface("layer")
     profile = synthetic_profile(layer, {"delta": 0.03, "phi": 0.4}, density_bulk_per_nm3=DENSITY_BULK)
@@ -233,3 +179,23 @@ def test_profile_of_a_pore_with_another_volume_is_rejected() -> None:
     with pytest.raises(ProfileMismatchError, match="pore volume"):
         other.interface("worm").fit(profile, density_bulk_per_nm3=30.0)
     measured.interface("worm").fit(profile, density_bulk_per_nm3=30.0)  # its own pore — no error
+
+
+def test_synthetic_profile_refuses_nonexistent_shape(slit_pore: SlitPore) -> None:
+    with pytest.raises(InfeasibleParametersError):
+        synthetic_profile(
+            slit_pore.interface("roll"),
+            {"theta": 120.0, "delta": 0.02, "phi": 0.999},
+            density_bulk_per_nm3=DENSITY_BULK,
+        )
+
+
+def test_liquid_frame_profile_wider_than_pore_is_rejected(slit_pore: SlitPore) -> None:
+    droplet = slit_pore.interface("droplet")
+    values = {"theta": 140.0, "delta": 0.02, "phi": 0.05}
+    profile = synthetic_profile(droplet, values, density_bulk_per_nm3=DENSITY_BULK, frame=Frame.LIQUID)
+    stretched = profile.model_copy(update={"coordinate_nm": profile.coordinate_nm * 3.0})
+    with pytest.raises(ProfileMismatchError, match="wider than the pore"):
+        droplet.fit(
+            stretched, optimize=["theta"], fixed={"delta": 0.02, "phi": 0.05}, density_bulk_per_nm3=DENSITY_BULK
+        )

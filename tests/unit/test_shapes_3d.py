@@ -6,10 +6,9 @@ import math
 import numpy as np
 import pytest
 
-from panda_md import SlitPore, SquarePore
+from panda_md import SlitPore
 from panda_md.core.centering import SymmetryAxis, axis_position
 from panda_md.core.enums import AxisLocator, AxisOrientation
-from panda_md.core.errors import NotDerivedError
 from panda_md.core.types import FloatArray
 from panda_md.pores.slit import SlitGeometry
 from panda_md.pores.slit.droplet import SlitDroplet
@@ -110,16 +109,6 @@ def test_axis_position_through_box_boundary() -> None:
     void_position = axis_position(around_edge, periods, void)
     assert void_position[0] == pytest.approx(5.0, abs=0.2)
     assert min(void_position[1], 4.0 - void_position[1]) == pytest.approx(0.0, abs=0.07)
-
-
-def test_polygon_shapes_have_no_3d_form_yet() -> None:
-    square = SquarePore(side_nm=6.0, length_nm=12.0, layer_width_nm=6.0)
-    droplet = square.interface("droplet_w1c0")
-    assert not droplet.shape.has_contains()
-    with pytest.raises(NotDerivedError, match="contains"):
-        droplet.shape.contains(
-            np.zeros((1, 3)), square.geometry(), droplet.internal_values({"theta": 140.0, "delta": 0.0, "phi": 0.05})
-        )
 
 
 @pytest.mark.parametrize("radius_nm", [1.0, 2.0, 2.5, 3.0, 3.5])

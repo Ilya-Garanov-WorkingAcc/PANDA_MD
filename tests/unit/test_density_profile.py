@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from panda_md import SlitPore, TrianglePore
+from panda_md import SlitPore
 from panda_md.core.enums import Frame, Orientation, ProfileCentering
-from panda_md.core.errors import InvalidTrajectoryError, NotDerivedError, PandaWarning
+from panda_md.core.errors import InvalidTrajectoryError, PandaWarning
 from panda_md.core.profile import DensityProfile, ProfileSet
 from panda_md.trajectory.arrays import ArrayTrajectory
 from panda_md.trajectory.density import density_profile
@@ -136,9 +136,6 @@ def test_problems_with_pore_and_selection_are_reported() -> None:
     too_wide = SlitPore(width_nm=12.0, length_nm=LENGTH_NM, base_aspect_ratio=ASPECT_RATIO)
     with pytest.raises(InvalidTrajectoryError, match="wider than the box"):
         density_profile(trajectory, too_wide, "liquid", pore_center_nm=PORE_CENTER_NM)
-    triangle = TrianglePore(side_nm=4.0, length_nm=6.0, layer_width_nm=4.0, wall_selection="walls")
-    with pytest.raises(NotDerivedError, match="pore_center_nm"):
-        density_profile(trajectory, triangle, "liquid")
     with pytest.raises(InvalidTrajectoryError, match="is empty"):
         density_profile(trajectory, pore(), [])
 
