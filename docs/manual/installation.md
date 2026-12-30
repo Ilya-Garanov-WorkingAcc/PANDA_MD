@@ -24,7 +24,7 @@ figures without `plot`. Importing `panda_md` never loads MDAnalysis or matplotli
 The project is managed with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-git clone https://github.com/Ilya-Garanov-WorkingAcc/PANDA_Package
+git clone https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD
 cd PANDA_Package
 make install    # .venv with the package, all extras and the development tools
 make check      # black + ruff + mypy + pytest

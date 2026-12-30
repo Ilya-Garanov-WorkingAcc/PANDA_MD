@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Ilya-Garanov-WorkingAcc/PANDA_Package/main/assets/panda-logo.png" alt="PANDA — Predicting Angle from Nanoscale Density Analysis" width="640">
+  <img src="https://raw.githubusercontent.com/Ilya-Garanov-WorkingAcc/PANDA_MD/main/assets/panda-logo.png" alt="PANDA — Predicting Angle from Nanoscale Density Analysis" width="640">
 </p>
 
 # PANDA: Contact angles from molecular dynamics
 
 [![Documentation](https://img.shields.io/badge/docs-online-0072B2?style=flat-square&logo=readthedocs&logoColor=white)](https://vandyshge.github.io/PANDA_Package/)
-[![CI](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_Package/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_Package/actions/workflows/ci.yml)
+[![CI](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/panda-md?style=flat-square&logo=pypi&logoColor=white&label=PyPI)](https://pypi.org/project/panda-md/)
 [![Method paper](https://img.shields.io/badge/DOI-10.1016%2Fj.colsurfa.2024.135994-A63D40?style=flat-square)](https://doi.org/10.1016/j.colsurfa.2024.135994)
 
@@ -18,9 +18,9 @@ analysis, morphology comparison and stability diagrams, with a Python API and th
 
 [Documentation](https://vandyshge.github.io/PANDA_Package/) ·
 [Quick start](https://vandyshge.github.io/PANDA_Package/quickstart.html) ·
-[Examples](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_Package/tree/main/examples) ·
+[Examples](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/tree/main/examples) ·
 [Method paper](https://doi.org/10.1016/j.colsurfa.2024.135994) ·
-[Changelog](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_Package/blob/main/CHANGELOG.md)
+[Changelog](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/blob/main/CHANGELOG.md)
 
 ## Installation
 
@@ -50,11 +50,11 @@ result = roll.fit(profile, optimize=["theta", "delta"], density_bulk_per_nm3=30.
 print(result)
 ```
 
-For a real-trajectory walkthrough, open [demo.ipynb](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_Package/blob/main/examples/demo.ipynb).
-The [test notebook](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_Package/blob/main/examples/test_panda.ipynb) exercises the full analysis workflow.
+For a real-trajectory walkthrough, open [demo.ipynb](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/blob/main/examples/demo.ipynb).
+The [test notebook](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/blob/main/examples/test_panda.ipynb) exercises the full analysis workflow.
 
 The synthetic and saved MD roll listings from the PANDA CPC article can be reproduced with the
-[article examples](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_Package/tree/main/examples#reproduce-the-cpc-article).
+[article examples](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/tree/main/examples#reproduce-the-cpc-article).
 
 ### From an MD trajectory
 
@@ -106,7 +106,7 @@ portion of the run. `panda_md.phase_field_profile(..., bulk_density_kg_m3=800.0)
 bulk density of `1.0` (`density_bulk_per_nm3=1.0` or `--rho-bulk 1`).
 
 Plots (`pip install 'panda-md[plot]'`): `from panda_md.plotting import plot_fit, plot_density_map` — and the
-accuracy of the method on synthetic data is in the [validation report](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_Package/blob/main/validation/REPORT.md).
+accuracy of the method on synthetic data is in the [validation report](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/blob/main/validation/REPORT.md).
 
 ## Command line
 
@@ -208,8 +208,8 @@ The original research code lives at https://github.com/FlufffyMelon/PANDA.
 ## How to cite
 
 Cite the method paper (Semenchuk, Kondratyuk, Kopanichuk, Colloids Surf. A 708 (2025) 135994) and the software;
-metadata for both are in [CITATION.cff](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_Package/blob/main/CITATION.cff).
+metadata for both are in [CITATION.cff](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/blob/main/CITATION.cff).
 
 ## License
 
-MIT, see [LICENSE](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_Package/blob/main/LICENSE).
+MIT, see [LICENSE](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/blob/main/LICENSE).
