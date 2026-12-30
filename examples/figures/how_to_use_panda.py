@@ -1,6 +1,6 @@
 """Full PANDA example using ONE packaged deterministic synthetic ProfileSet.
 
-Run from the repository root after installing panda-md 0.1.3 and
+Run from the repository root after installing panda-md 0.1.4 and
 its plot extra:
     python examples/figures/how_to_use_panda.py
     python examples/figures/how_to_use_panda.py --all-shapes

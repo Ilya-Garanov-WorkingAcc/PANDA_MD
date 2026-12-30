@@ -6,7 +6,7 @@ measured pore dimensions and the three bulk-density estimates, 33.01, 33.10 and 
 33.10 nm⁻³. Python 3.10 or later and the two files `roll_md_profiles.npz` and `roll_md_metadata.json` are sufficient
 for the Python fit.
 
-Run from the repository root. The article results were checked with `panda-md` 0.1.3.
+Run from the repository root. The article results were checked with `panda-md` 0.1.4.
 
 ```sh
 python -m pip install panda-md
@@ -14,7 +14,7 @@ python examples/roll_md/fit.py
 ```
 
 The Python example and the TOML file use 20 starting points per free parameter for the mean and each block.
-Listing 7 fits the same profiles with the CLI defaults. In version 0.1.3, `panda fit` uses five starts per
+Listing 7 fits the same profiles with the CLI defaults. In version 0.1.4, `panda fit` uses five starts per
 parameter and only `panda run` exposes the setting through TOML.
 
 ```sh

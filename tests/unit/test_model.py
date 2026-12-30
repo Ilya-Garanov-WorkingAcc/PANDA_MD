@@ -4,12 +4,9 @@ import math
 
 import numpy as np
 import pytest
-from pydantic import ValidationError
 
 from panda_md.core.errors import MissingParameterValueError, UnknownParameterError
 from panda_md.pores.slit import SlitPore
-from panda_md.pores.square import SquarePore
-from panda_md.pores.triangle import TrianglePore
 
 SLIT = SlitPore(width_nm=8.0, length_nm=16.0)
 
@@ -68,58 +65,15 @@ def test_slit_meniscus_energy_uses_both_surface_terms(shape_name: str, phi: floa
 
 
 def test_each_pore_exposes_its_shapes() -> None:
-    assert set(SquarePore.shape_names()) == {
-        "filament_w0c0",
-        "filament_w0c0_square",
-        "filament_w1c0",
-        "droplet_w1c0",
-        "droplet_w2c0",
-        "droplet_w2c1",
-        "capsule_w4c0",
-        "capsule_w4c4",
-        "filament_w4c0",
-        "filament_w4c1",
-        "filament_w4c2",
-        "filament_w4c3",
-        "filament_w3c2",
-        "filament_w2c0_opp",
-        "filament_w2c0",
-        "filament_w2c1",
-        "perforation",
-    }
-    assert set(TrianglePore.shape_names()) == {
-        "filament_w0c0",
-        "filament_w0c0_triangle",
-        "filament_w1c0",
-        "filament_w2c0",
-        "filament_w2c1",
-        "filament_w3c0",
-        "filament_w3c1",
-        "filament_w3c2",
-        "droplet_w1c0",
-        "droplet_w2c0",
-        "droplet_w3c0",
-        "capsule_w3c0",
-        "capsule_w3c3",
-        "droplet_w2c1",
-    }
     assert set(SlitPore.shape_names()) == {"droplet", "doughnut", "worm", "roll", "perforation", "layer"}
-
-
-def test_square_droplet_energy_is_capillary_functional() -> None:
-    square = SquarePore(side_nm=6.0, length_nm=12.0, layer_width_nm=6.0)
-    droplet = square.interface("droplet_w1c0")
-    values = {"theta": 140.0, "delta": 0.02, "phi": 0.05}
-    terms = droplet.surface_terms(**values)
-    expected = terms.liquid_liquid_area - math.cos(math.radians(140.0)) * terms.liquid_solid_area
-    assert droplet.capillary_energy(**values) == pytest.approx(expected, rel=1e-12)
-
-
-def test_square_pore_rejects_layer_narrower_than_pore() -> None:
-    with pytest.raises(ValidationError, match="smaller than the pore side"):
-        SquarePore(side_nm=6.0, length_nm=12.0, layer_width_nm=5.0)
 
 
 def test_layer_energy_is_two_flat_interfaces() -> None:
     rectangle = SlitPore(width_nm=1.0, length_nm=3.0, base_aspect_ratio=0.5)
     assert rectangle.interface("layer").capillary_energy(phi=0.5) == pytest.approx(2 * 0.5 * 9.0)
+
+
+def test_cpc_distribution_pore_types() -> None:
+    from panda_md.pores.registry import pore_types
+
+    assert set(pore_types()) == {"slit", "cylinder"}

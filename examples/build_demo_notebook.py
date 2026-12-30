@@ -37,7 +37,7 @@ step being one call of the library:
 | free, fixed and bounded parameters | `fit(optimize=..., fixed=..., bounds=...)` |
 | the shape seen in 2D, axis-centred | `panda.density_map(..., shape=...)` |
 | which shape the capillary energy prefers | `panda.stability_diagram` |
-| the same calls for a tube, a square and a triangular channel | `panda.CylinderPore`, `SquarePore`, `TrianglePore` |
+| the same calls for a tube | `panda.CylinderPore` |
 | save, and the same from the shell | `.save`, `model_dump_json`, `panda profile / fit` |
 
 Systems: a graphite slit pore with water (TIP4P) and n-decane, 10 ns (PANDA_Reborn `graphite_decane_tip4p_1.0`);
@@ -280,26 +280,6 @@ if tube_profiles is not None:
 plot_fit(tube_fit);
 """)
 
-markdown("""
-Square and triangular channels have no MD runs yet, so here a synthetic profile of a known shape with 1 % noise
-stands in for the data: `compare_shapes` finds the shape and recovers the angle. Shapes without a derived profile
-take part only in stability diagrams and are listed as such.
-""")
-
-code("""
-channels = [
-    (panda.SquarePore(side_nm=4.0, length_nm=12.0, layer_width_nm=6.0), "droplet_w1c0",
-     {"theta": 130.0, "delta": 0.03, "phi": 0.1}),
-    (panda.TrianglePore(side_nm=5.0, length_nm=12.0, layer_width_nm=6.0), "capsule_w3c0",
-     {"theta": 150.0, "delta": 0.02, "phi": 0.5}),
-]
-for channel, shape, truth in channels:
-    synthetic = panda.synthetic_profile(channel.interface(shape), truth, density_bulk_per_nm3=33.0, noise_std=0.01,
-                                        seed=1)
-    ranking = panda.compare_shapes(channel, synthetic, panda.FitSpec(density_bulk_per_nm3=33.0))
-    print(f"true shape: {shape}, θ = {truth['theta']:g}°")
-    print(ranking, end="\\n\\n")
-""")
 
 markdown("""
 ## 12. Save the results

@@ -74,7 +74,7 @@ def read_values(path: Path) -> dict[str, float]:
 def test_shapes_lists_every_pore_and_its_shapes(capsys: pytest.CaptureFixture[str]) -> None:
     code, out, _ = run_cli(capsys, "shapes")
     assert code == 0
-    for pore_name, shape_name in (("slit", "roll"), ("square", "filament_w1c0"), ("triangle", "filament_w1c0")):
+    for pore_name, shape_name in (("slit", "roll"), ("cylinder", "capsule")):
         assert pore_name in out
         assert shape_name in out
 

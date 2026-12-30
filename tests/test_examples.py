@@ -42,7 +42,7 @@ def test_saved_profiles_give_the_graphite_angle(tmp_path: Path) -> None:
 def test_stability_diagram_example(tmp_path: Path) -> None:
     arguments = ("--output", str(tmp_path)) if _has_matplotlib() else ()
     out = run_example("04_stability_diagram.py", *arguments)
-    assert "slit: shapes on the diagram" in out and "square: shapes on the diagram" in out
+    assert "slit: shapes on the diagram" in out
 
 
 def test_custom_shape_is_fitted_and_wins_the_comparison() -> None:

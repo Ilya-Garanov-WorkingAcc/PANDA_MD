@@ -93,7 +93,7 @@ class Pore(PandaModel, ABC):
 
     @abstractmethod
     def characteristic_size_nm(self) -> float:
-        """Size to which the coordinate and δ are reduced: H for the slit, a for polygons."""
+        """Size to which the coordinate and δ are reduced: H for the slit, D for cylinders."""
 
     @abstractmethod
     def volume_nm3(self) -> float:

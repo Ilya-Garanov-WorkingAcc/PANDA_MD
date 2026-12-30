@@ -10,11 +10,9 @@ from typing import Any
 import numpy as np
 import pytest
 
-from panda_md import CylinderPore, SlitPore, SquarePore, TrianglePore
-from panda_md.analysis.stability import stability_diagram
+from panda_md import CylinderPore, SlitPore
 from panda_md.core.enums import ProfileCentering
 from panda_md.pores.cylinder.capsule import CylinderCapsule
-from panda_md.pores.polygon import PolygonPore
 from panda_md.trajectory.arrays import ArrayTrajectory
 from panda_md.trajectory.density import density_profile
 
@@ -29,7 +27,6 @@ def load(name: str) -> dict[str, Any]:  # Any: the reference JSON structure is d
 
 
 SLIT = load("slit_reference.json")
-POLYGON = {pore_name: load(f"{pore_name}_reference.json") for pore_name in ("triangle", "square")}
 
 
 def case_id(case: dict[str, Any]) -> str:
@@ -49,82 +46,6 @@ def test_slit_matches_old_panda(shape_name: str) -> None:
         np.testing.assert_allclose(
             model.phi_limits(**values), case["phi_limits"], rtol=0.0, atol=TOLERANCE, err_msg=case_id(case)
         )
-
-
-POLYGON_PORES: dict[str, type[PolygonPore]] = {"triangle": TrianglePore, "square": SquarePore}
-
-
-def current_polygon_name(pore_name: str, historical_name: str | None) -> str | None:
-    if historical_name == "filament_w0c0_straight":
-        return f"filament_w0c0_{pore_name}"
-    return historical_name
-
-
-POLYGON_CASES = [(pore_name, shape_name) for pore_name in POLYGON_PORES for shape_name in POLYGON[pore_name]["shapes"]]
-
-
-@pytest.mark.parametrize(("pore_name", "shape_name"), POLYGON_CASES)
-def test_polygon_matches_panda_polygon(pore_name: str, shape_name: str) -> None:
-    reference = POLYGON[pore_name]
-    coordinate = np.array(reference["coordinate"])
-    side_nm = 1.0
-    # The historical triangular w3c1 and w3c2 used each other's number of empty corners.
-    reference_name = shape_name
-    if pore_name == "triangle":
-        reference_name = {"filament_w3c1": "filament_w3c2", "filament_w3c2": "filament_w3c1"}.get(
-            shape_name, shape_name
-        )
-    for case in reference["shapes"][reference_name]:
-        pore = POLYGON_PORES[pore_name](
-            side_nm=side_nm,
-            length_nm=case["length_ratio"] * side_nm,
-            layer_width_nm=reference["layer_width_ratio"] * side_nm,
-        )
-        model = pore.interface(current_polygon_name(pore_name, shape_name) or shape_name)
-        values = {name: case[name] for name in ("theta", "delta", "phi") if name in case}
-        if pore_name == "triangle" and shape_name == "filament_w2c1" and values["theta"] >= 120.0:
-            assert not model.is_feasible(**values), case_id(case)
-            continue
-        assert model.is_feasible(**values) == case["feasible"], case_id(case)
-        if not case["feasible"]:
-            continue
-        terms = model.surface_terms(**values)
-        assert model.capillary_energy(**values) == pytest.approx(case["energy"], abs=TOLERANCE), case_id(case)
-        assert terms.liquid_liquid_area + terms.liquid_solid_area == pytest.approx(
-            case["area_sum"], abs=TOLERANCE
-        ), case_id(case)
-        if "profile" in case:
-            np.testing.assert_allclose(
-                model.profile(coordinate, **values), case["profile"], rtol=0.0, atol=TOLERANCE, err_msg=case_id(case)
-            )
-
-
-@pytest.mark.parametrize("pore_name", list(POLYGON_PORES))
-def test_polygon_stability_diagram_matches_panda_polygon(pore_name: str) -> None:
-    reference = POLYGON[pore_name]["stability"]
-    pore = POLYGON_PORES[pore_name](side_nm=1.0, length_nm=1.0, layer_width_nm=POLYGON[pore_name]["layer_width_ratio"])
-    for case in reference["cases"]:
-        diagram = stability_diagram(
-            pore,
-            contact_angle_deg=case["theta"],
-            wall_layer=case["delta"],
-            volume_fractions=reference["volume_fractions"],
-            length_ratios=reference["length_ratios"],
-            shape_names=tuple(current_polygon_name(pore_name, name) or str(name) for name in reference["shape_order"]),
-        )
-        expected = tuple(tuple(current_polygon_name(pore_name, name) for name in row) for row in case["stable_shapes"])
-        mismatches = [
-            (
-                reference["length_ratios"][i],
-                reference["volume_fractions"][j],
-                expected[i][j],
-                diagram.stable_shapes[i][j],
-            )
-            for i in range(len(expected))
-            for j in range(len(expected[i]))
-            if expected[i][j] != diagram.stable_shapes[i][j]
-        ]
-        assert not mismatches, f"θ={case['theta']} δ={case['delta']}: {mismatches[:5]} (total {len(mismatches)})"
 
 
 def test_density_profile_matches_old_panda() -> None:

@@ -38,8 +38,6 @@ from panda_md.core.spec import FitSpec
 from panda_md.core.version import library_version
 from panda_md.pores.cylinder import CylinderPore
 from panda_md.pores.slit import SlitPore
-from panda_md.pores.square import SquarePore
-from panda_md.pores.triangle import TrianglePore
 from panda_md.synthetic.points import synthetic_trajectory
 from panda_md.synthetic.profiles import synthetic_profile
 from panda_md.trajectory.arrays import ArrayTrajectory
@@ -84,11 +82,9 @@ __all__ = [
     "ShapeComparison",
     "ShapeFit",
     "SlitPore",
-    "SquarePore",
     "StabilityDiagram",
     "StatisticalInefficiency",
     "SymmetryAxis",
-    "TrianglePore",
     "Unit",
     "UnsupportedRegimeError",
     "__version__",

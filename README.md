@@ -13,7 +13,7 @@
 contact angle and the interface shape of liquids confined in pores from one-dimensional density profiles
 of molecular simulations.
 
-PANDA supports slit, triangular, square and cylindrical pores. It combines profile fitting, time-block
+PANDA supports slit and cylindrical pores. It combines profile fitting, time-block
 analysis, morphology comparison and stability diagrams, with a Python API and the `panda` command line.
 
 [Documentation](https://vandyshge.github.io/PANDA_Package/) ·

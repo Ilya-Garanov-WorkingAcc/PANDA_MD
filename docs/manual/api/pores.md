@@ -1,6 +1,4 @@
 ::: panda_md.SlitPore
-::: panda_md.TrianglePore
-::: panda_md.SquarePore
 ::: panda_md.CylinderPore
 ::: panda_md.core.pore.Pore
 ::: panda_md.InterfaceModel

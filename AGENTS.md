@@ -58,12 +58,11 @@ failures and skips, and any unverified results. Local checks cover the interpret
 
 ## Git and releases
 
-- Keep two long-lived branches. Develop on `dev` and use `main` for releases. Start from an up-to-date
-  `dev` and check for incoming changes before pushing. Review the diff and stage only relevant files.
-  `make push` stages the entire checkout, commits and pushes in one step.
-- Push changes to `dev` and open a PR from `dev` into `main`. CI runs on pushes to both branches and on PRs.
-  Wait for all checks on the latest revision to pass before merging. Keep `dev` after the merge and
-  fast-forward it to `main` before the next change. Avoid direct pushes to `main`.
+- The CPC distribution on main contains slit and cylinder models. The full research version lives on dev.
+- Base public fixes on main and backport shared fixes to dev with cherry-pick. Keep model work on dev.
+  Never merge the complete dev branch into main during the split. Restore deferred features explicitly
+  from dev when approved, including the registry, tests, notebooks and separate documentation site.
+- Review incoming changes and stage only relevant files. Use pull requests and wait for CI before merging.
 - Commit, push, open or merge a PR, and publish a release only when authorized for that action.
 - For a release, check the version in `pyproject.toml`, the release date and version in `CITATION.cff`, and
   `CHANGELOG.md`. Pushing a `vX.Y.Z` tag triggers publication to PyPI after CI. A manual run targets TestPyPI.

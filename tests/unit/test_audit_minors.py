@@ -69,13 +69,13 @@ def test_fixed_parameters_have_exactly_zero_spread_in_block_summary() -> None:
 
 def test_angle_tolerance_does_not_accept_angles_beyond_180() -> None:
     """Fix review: the 1e−9° tolerance at the regime bounds let θ = 180 + 5e−10 through (to fail later in the areas)."""
-    from panda_md import TrianglePore
+    from panda_md import SlitPore
     from panda_md.core.errors import UnsupportedRegimeError
 
-    filament = TrianglePore(side_nm=4.0, length_nm=10.0, layer_width_nm=4.0).interface("filament_w1c0")
+    roll = SlitPore(width_nm=4.0, length_nm=10.0).interface("roll")
     for angle in (180.0 + 5e-10, -5e-10):
         with pytest.raises(UnsupportedRegimeError):
-            filament.shape.require_supported_contact_angle(angle)
+            roll.shape.require_supported_contact_angle(angle)
 
 
 def test_hash_agrees_with_equality_for_negative_zero() -> None:
