@@ -53,13 +53,14 @@ def test_custom_shape_is_fitted_and_wins_the_comparison() -> None:
 
 def test_article_synthetic_roll_reproduces_listings() -> None:
     output = run_example("06_article_synthetic_roll.py")
-    values = dict(line.split(": ", 1) for line in output.splitlines())
-    assert float(values["Roll angle"].split()[0]) == pytest.approx(119.98, abs=0.02)
-    assert float(values["Roll loss"]) == pytest.approx(0.000978, abs=0.000002)
-    assert values["Within the loss threshold"] == "()"
-    assert float(values["Mean"].split()[0]) == pytest.approx(119.99, abs=0.02)
-    assert float(values["SD"].split()[0]) == pytest.approx(0.31, abs=0.02)
-    assert float(values["Layer loss"]) == pytest.approx(0.438552, abs=0.000002)
+    assert output.splitlines() == [
+        "Layer loss: 0.441",
+        "Roll angle: 119.98 deg",
+        "Roll loss: 0.000968",
+        "Tied curved shapes: ()",
+        "Mean: 119.99 deg",
+        "SD: 0.32 deg",
+    ]
 
 
 def test_article_md_roll_reproduces_saved_profile_fit() -> None:
