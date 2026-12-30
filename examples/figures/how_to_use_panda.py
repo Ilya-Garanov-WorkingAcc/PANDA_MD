@@ -5,10 +5,9 @@ its plot extra:
     python examples/figures/how_to_use_panda.py
     python examples/figures/how_to_use_panda.py --all-shapes
 
-The data were independently constructed from the exact roll equation at
-PANDA_2.0 commit eff655eef267bfdcc0b18c7e45f719b5c6af31ed.
-No molecular-dynamics trajectory was used. Eight synthetic independent noise
-realizations exercise the ProfileSet / fit_blocks API but are NOT MD time blocks.
+The eight independent synthetic roll profiles use the MD slit geometry,
+theta = 120 deg, delta = 0.03, phi = 0.49 and a bulk density of 33.10 nm^-3.
+Each profile has 200 bins and Poisson noise of 0.005 (seeds 100-107).
 """
 
 import argparse
@@ -31,7 +30,7 @@ SOURCE_COMMIT = "eff655eef267bfdcc0b18c7e45f719b5c6af31ed"
 def compare_slit_shapes(
     pore: panda.SlitPore, profile: panda.DensityProfile, spec: panda.FitSpec
 ) -> panda.ShapeComparison:
-    names = pore.shape_names()
+    names = pore.own_registry()
     curved = panda.compare_shapes(pore, profile, spec, shape_names=[n for n in names if n != "layer"])
     # Fixing phi leaves the layer with no free parameters. Evaluate its profile at that phi.
     layer_spec = spec.model_copy(update={"optimize": ()})
@@ -69,7 +68,7 @@ def make_figure(
     ax0, ax1, ax2 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])
 
     z = result.coordinate
-    error = profiles.sem() / 30.0
+    error = profiles.sem() / result.spec.density_bulk_per_nm3
     ax0.fill_between(z, result.data - error, result.data + error, color="#356c98", alpha=0.19, linewidth=0)
     fit_z = np.linspace(-0.5, 0.5, 801)
     ax0.plot(
@@ -140,40 +139,6 @@ def make_figure(
             zorder=4,
         )
 
-    # Inset: the three lowest-loss shapes on a linear scale.
-    close = ["roll", "perforation", "doughnut"]
-    by_name = {row.shape_name: row for row in rows}
-    if all(n in by_name for n in close):
-        axi = ax1.inset_axes([0.50, 0.625, 0.475, 0.325])
-        vals = [by_name[n].result.loss / best_loss for n in close]
-        axi.axvspan(1, 1.02, color="#dbeaf4", zorder=0)
-        for j in range(len(close)):
-            axi.axhline(j, color="#d5dbe0", linewidth=0.5, zorder=0.5)
-        for j, v in enumerate(vals):
-            near = v <= 1.02
-            axi.plot(
-                v,
-                j,
-                "D",
-                markersize=4,
-                color="#225e8c",
-                markerfacecolor="#225e8c" if near else "white",
-                markeredgecolor="#225e8c",
-                markeredgewidth=0.8,
-                zorder=3,
-            )
-        axi.set_xlim(0.965, 1.24)
-        axi.set_ylim(len(close) - 0.5, -0.5)
-        axi.set_yticks(range(len(close)), ["Roll", "Perforation", "Doughnut"], fontsize=7)
-        axi.set_xticks([1.0, 1.1, 1.2])
-        axi.tick_params(
-            axis="both", which="both", direction="in", labelsize=7, width=0.6, length=2.5, top=True, right=True
-        )
-        axi.set_xlabel(r"$L_1/L_{1,\min}$", fontsize=7.5, labelpad=1.0)
-        for sp in axi.spines.values():
-            sp.set_linewidth(0.6)
-        axi.patch.set_edgecolor("black")
-
     x = np.arange(1, len(block_fits.results) + 1)
     thetas = block_fits.values("theta")
     m, sem = block_fits.mean("theta"), block_fits.sem("theta")
@@ -195,13 +160,13 @@ def main() -> None:
     parser.add_argument("--all-shapes", action="store_true", help="also fit every slit morphology")
     args = parser.parse_args()
 
-    pore = panda.SlitPore(width_nm=8.0, length_nm=16.0)
+    pore = panda.SlitPore(width_nm=8.269, length_nm=17.271, base_aspect_ratio=0.2969)
     profiles = panda.ProfileSet.load(INPUT)
     roll = pore.interface("roll")
     mean_profile = profiles.mean()
-    spec = panda.FitSpec(density_bulk_per_nm3=30.0, fixed={"phi": 0.50}, starts_per_parameter=20)
+    spec = panda.FitSpec(density_bulk_per_nm3=33.10, fixed={"phi": 0.49}, starts_per_parameter=20)
 
-    result = roll.fit(mean_profile, density_bulk_per_nm3=30.0, fixed={"phi": 0.50}, starts_per_parameter=20)
+    result = roll.fit(mean_profile, density_bulk_per_nm3=33.10, fixed={"phi": 0.49}, starts_per_parameter=20)
     comparison = compare_slit_shapes(pore, mean_profile, spec)
     block_fits = panda.fit_blocks(roll, profiles, spec)
 
@@ -225,9 +190,9 @@ def main() -> None:
         "origin": "PANDA_2.0 source-verified API; deterministic synthetic ProfileSet, not MD",
         "source_commit": SOURCE_COMMIT,
         "panda_version": panda.__version__,
-        "density_bulk_per_nm3": 30.0,
-        "fixed_phi": 0.50,
-        "starts_per_parameter": 20,
+        "density_bulk_per_nm3": spec.density_bulk_per_nm3,
+        "fixed_phi": spec.fixed["phi"],
+        "starts_per_parameter": spec.starts_per_parameter,
         "indistinguishable": list(comparison.indistinguishable),
         "blocks": profiles.block_count,
         "mean_fit": {

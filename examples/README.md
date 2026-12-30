@@ -30,15 +30,33 @@ python examples/roll_md/fit.py
 panda run examples/roll_md/roll.toml
 ```
 
-- **Listings 1–3.** The script loads eight independent synthetic roll profiles from `data/how_to_use_roll_blocks.npz`.
-  The 8 × 16 nm slit has an input angle of 120°, ρ_bulk = 30 nm⁻³, φ = 0.50 and δ = 0.03. The saved realisations
-  use seeds 100–107, Poisson noise of 0.005 and 200 bin-averaged densities each. With φ fixed and 20 starting points
-  per free parameter, the fit to the mean profile gives **119.98°** and an L₁ loss of **0.000978**. Perforation has
-  a 3.9% higher loss (0.001016), so no other shape falls within the 2% threshold. The eight fitted angles have a
-  mean of **119.99°** and a sample standard deviation of **0.31°**.
-- **Saved MD roll and listings 7–8.** The Python script and TOML file use 20 starting points per free parameter.
-  The fit to the mean profile gives 115.2°, δ = 0.029 and an L₁ loss of 0.032157. The ten 1 ns blocks give a mean of
-  115.5° and a sample standard deviation of 1.5°. See the [MD example](roll_md/README.md) for the inputs and commands.
+**Listings 1–3 and Figure 2.** The [listing script](06_article_synthetic_roll.py) and the
+[figure script](figures/how_to_use_panda.py) load the same eight independent synthetic roll profiles from
+[`data/how_to_use_roll_blocks.npz`](data/how_to_use_roll_blocks.npz). The slit has the dimensions of the MD cell
+(H = 8.269 nm, Lₓ = 17.271 nm, Lᵧ/Lₓ = 0.2969). The input angle is 120°, the water volume fraction is φ = 0.49,
+the film at each wall is 0.03H thick and the bulk number density is 33.10 nm⁻³. Each realisation uses 200 bins
+and a Poisson noise setting of 0.005, with seeds 100–107.
+
+The script holds φ fixed and uses 20 starting points per free parameter. The flat layer has no free parameters
+at fixed φ, so the script evaluates its loss directly. Running `python examples/06_article_synthetic_roll.py` prints
+
+```text
+Layer loss: 0.441
+Roll angle: 119.98 deg
+Roll loss: 0.000968
+Tied curved shapes: ()
+Mean: 119.99 deg
+SD: 0.32 deg
+```
+
+The roll gives the smallest L₁ loss on the mean profile. The worm and flat layer losses are about 69 and 455 times
+as large, respectively. The search finds no feasible starting point for doughnut, droplet or perforation.
+No other curved shape falls within 2% of the minimum. The last two lines give the mean and sample standard
+deviation of the eight individual angles. The bands in Figure 2 show one standard error of the mean.
+
+**Saved MD roll and listings 7–8.** The Python script and TOML file use 20 starting points per free parameter.
+The fit to the mean profile gives 115.2°, δ = 0.029 and an L₁ loss of 0.032157. The ten 1 ns blocks give a mean of
+115.5° and a sample standard deviation of 1.5°. See the [MD example](roll_md/README.md) for the inputs and commands.
 
 ### Figures 2 and 4
 
