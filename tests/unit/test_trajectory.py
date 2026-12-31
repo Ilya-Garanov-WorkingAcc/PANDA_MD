@@ -244,8 +244,8 @@ def lammps_dump(steps: list[int]) -> str:
 def test_load_trajectory_opens_lammps_data_and_dump(tmp_path: Path) -> None:
     """A LAMMPS run: `atom_style atomic` data file + .lammpstrj dump open without extra options."""
     pytest.importorskip("MDAnalysis")
-    (tmp_path / "system.data").write_text(LAMMPS_DATA)
-    (tmp_path / "trajectory.lammpstrj").write_text(lammps_dump([0, 100, 200]))
+    (tmp_path / "system.data").write_text(LAMMPS_DATA, encoding="utf-8")
+    (tmp_path / "trajectory.lammpstrj").write_text(lammps_dump([0, 100, 200]), encoding="utf-8")
     trajectory = load_trajectory(tmp_path / "system.data", tmp_path / "trajectory.lammpstrj")
     with warnings.catch_warnings():
         warnings.simplefilter("error", PandaWarning)  # regular dump: frame spacing ≠ MDAnalysis dt, but no warning
