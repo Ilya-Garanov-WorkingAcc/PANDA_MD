@@ -55,6 +55,8 @@ The [test notebook](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/blob/mai
 
 The synthetic and saved MD roll listings from the PANDA CPC article can be reproduced with the
 [article examples](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/tree/main/examples#reproduce-the-cpc-article).
+The GRO structure and two XTC files for Listing 4 are separate downloads on the
+[PANDA-MD v0.1.4 release page](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/releases/tag/v0.1.4).
 
 ### From an MD trajectory
 

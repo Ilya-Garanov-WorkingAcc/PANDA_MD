@@ -32,3 +32,33 @@ in the article. The Python and TOML fits give a mean-profile angle of 115.2°, �
 precision. The block angles have a mean of 115.5° and a sample standard deviation of 1.5°.
 The CLI summary prints the standard error of the block mean (about 0.49°). The Python example prints the
 sample standard deviation reported in the article.
+
+## Rebuild the profiles from the trajectory (Listing 4)
+
+Download the GRO structure and both XTC files separately from the
+[PANDA-MD v0.1.4 GitHub release](https://github.com/Ilya-Garanov-WorkingAcc/PANDA_MD/releases/tag/v0.1.4).
+Save all three files in the same directory and run the code below there.
+Install the MD reader with `python -m pip install "panda-md[md]==0.1.4"`.
+The two files form one continuous trajectory. The second file starts at 10 ns.
+Pass the files in the order shown. No manual concatenation is required.
+
+```python
+from panda_md import SlitPore, density_profile, load_trajectory
+
+traj = load_trajectory("graphite_decane_tip4p.gro",
+                       "trajectory_0_10ns.xtc",
+                       "trajectory_10_20ns.xtc")
+water = "resname WATER and name OW"
+pore = SlitPore.from_trajectory(
+    traj, walls="resname GRAPH", liquid=water, time="10 ns"
+)
+profiles = density_profile(
+    traj, pore, water, centering="pore", bins=120,
+    start="10 ns", stop="20 ns", block="1 ns", stride=5
+)
+profiles.save("roll_md_profiles.npz")
+```
+
+This produces the ten 1 ns blocks used in the main fit. For the early blocks
+in Figure 4, keep the same pore dimensions, change the interval to
+`start="0 ns", stop="10 ns"` and save as `roll_md_profiles_early.npz`.
