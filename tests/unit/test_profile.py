@@ -102,13 +102,13 @@ def test_saved_files_and_results_record_the_library_version(tmp_path: Path) -> N
         assert DensityProfile.load(tmp_path / name) == profile
     with np.load(tmp_path / "profile.npz") as archive:
         assert json.loads(str(archive["metadata"]))["panda_version"] == panda_md.__version__
-    assert f'panda_version: "{panda_md.__version__}"' in (tmp_path / "profile.csv").read_text()
+    assert f'panda_version: "{panda_md.__version__}"' in (tmp_path / "profile.csv").read_text(encoding="utf-8")
 
 
 def test_csv_metadata_without_space_and_column_mismatch(tmp_path: Path) -> None:
     path = tmp_path / "profile.csv"
-    path.write_text('#frame: "liquid"\n#coordinate_nm,density_per_nm3\n-1,1\n0,2\n1,1\n')
+    path.write_text('#frame: "liquid"\n#coordinate_nm,density_per_nm3\n-1,1\n0,2\n1,1\n', encoding="utf-8")
     assert DensityProfile.load(path).frame.value == "liquid"
-    path.write_text("# coordinate_nm,density_per_nm3\n-1,1,0.1\n0,2,0.1\n1,1,0.1\n")
+    path.write_text("# coordinate_nm,density_per_nm3\n-1,1,0.1\n0,2,0.1\n1,1,0.1\n", encoding="utf-8")
     with pytest.raises(InvalidProfileError, match="column"):
         DensityProfile.load(path)

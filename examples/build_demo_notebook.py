@@ -292,8 +292,8 @@ code("""
 from panda_md.plotting import save_fit_figure
 
 profiles.save(OUT / "water_profiles.npz")
-(OUT / "pore.json").write_text(pore.model_dump_json(indent=2))
-(OUT / "water_fit.json").write_text(result.model_dump_json(indent=2))
+(OUT / "pore.json").write_text(pore.model_dump_json(indent=2), encoding="utf-8")
+(OUT / "water_fit.json").write_text(result.model_dump_json(indent=2), encoding="utf-8")
 save_fit_figure(result, OUT / "water_fit.png")
 sorted(path.name for path in OUT.iterdir())
 """)
@@ -315,7 +315,8 @@ command = [sys.executable, "-m", "panda_md", "fit", str(OUT / "water_profiles.np
            "--pore-file", str(OUT / "pore.json"), "--shape", "auto", "--rho-bulk", f"{rho_bulk:.3f}", "--blocks",
            "-o", str(OUT / "cli_result.json")]
 print("$ panda " + shlex.join(command[3:]))
-completed = subprocess.run(command, capture_output=True, text=True)
+cli_env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+completed = subprocess.run(command, capture_output=True, encoding="utf-8", env=cli_env)
 print(completed.stdout, completed.stderr, f"exit code {completed.returncode} (2: a block has a problem flag)", sep="")
 """)
 

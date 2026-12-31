@@ -68,7 +68,14 @@ class DensityProfile(PandaModel):
             arrays = _profile_arrays(self)
             columns = list(arrays)
             table = np.column_stack([arrays[name] for name in columns])
-            np.savetxt(target, table, delimiter=",", header=header + "\n" + ",".join(columns), comments=CSV_COMMENT)
+            np.savetxt(
+                target,
+                table,
+                delimiter=",",
+                header=header + "\n" + ",".join(columns),
+                comments=CSV_COMMENT,
+                encoding="utf-8",
+            )
         else:
             raise ValueError(f"unsupported format {target.suffix!r}; available: .npz, .csv")
 
@@ -134,7 +141,7 @@ def _read_csv(source: Path) -> tuple[dict[str, object], dict[str, FloatArray]]:
                 metadata[key] = json.loads(value)
             else:
                 columns = [name.strip() for name in content.split(",")]
-    table = np.loadtxt(source, delimiter=",", comments=CSV_COMMENT_MARK, ndmin=2)
+    table = np.loadtxt(source, delimiter=",", comments=CSV_COMMENT_MARK, ndmin=2, encoding="utf-8")
     if columns and set(columns) <= set(CSV_COLUMNS) and len(columns) != table.shape[1]:
         raise InvalidProfileError(
             f"{source.name}: header has {len(columns)} column(s) ({', '.join(columns)}), the data have {table.shape[1]}"

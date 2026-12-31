@@ -60,7 +60,7 @@ def test_fixed_parameters_have_exactly_zero_spread_in_block_summary() -> None:
     from pathlib import Path
 
     data = Path(__file__).parents[1] / "md" / "data"
-    pore = SlitPore.model_validate_json((data / "graphite_pore.json").read_text())
+    pore = SlitPore.model_validate_json((data / "graphite_pore.json").read_text(encoding="utf-8"))
     profiles = ProfileSet.load(data / "graphite_water_profiles.npz")
     blocks = fit_blocks(pore.interface("roll"), profiles, FitSpec(density_bulk_per_nm3=33.13))
     assert blocks.std("phi") == 0.0

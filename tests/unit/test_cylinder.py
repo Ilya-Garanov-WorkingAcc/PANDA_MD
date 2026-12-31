@@ -347,7 +347,7 @@ def test_command_line_fit_of_a_cylinder_pore_file(tmp_path: Path) -> None:
     expected = model.fit(
         DensityProfile.load(profile_path), optimize=["theta", "delta"], density_bulk_per_nm3=33.0
     ).values["theta"]
-    assert json.loads(output.read_text())["fit"]["values"]["theta"] == pytest.approx(expected, abs=1e-9)
+    assert json.loads(output.read_text(encoding="utf-8"))["fit"]["values"]["theta"] == pytest.approx(expected, abs=1e-9)
 
 
 def test_a_pore_declares_both_trajectory_hooks_or_neither() -> None:

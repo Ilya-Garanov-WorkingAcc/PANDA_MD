@@ -59,12 +59,12 @@ def profile_file(tmp_path: Path, roll_profile: DensityProfile) -> Path:
 @pytest.fixture
 def pore_file(tmp_path: Path) -> Path:
     path = tmp_path / "pore.json"
-    path.write_text(PORE.model_dump_json())
+    path.write_text(PORE.model_dump_json(), encoding="utf-8")
     return path
 
 
 def read_values(path: Path) -> dict[str, float]:
-    values: dict[str, float] = json.loads(path.read_text())["fit"]["values"]
+    values: dict[str, float] = json.loads(path.read_text(encoding="utf-8"))["fit"]["values"]
     return values
 
 
@@ -139,7 +139,7 @@ def test_fit_parameter_options_build_the_same_spec(
     expected = fit(PORE.interface("roll"), DensityProfile.load(profile_file), spec)
     assert code == 0
     assert read_values(output) == pytest.approx(expected.values, abs=1e-9)
-    saved = json.loads(output.read_text())
+    saved = json.loads(output.read_text(encoding="utf-8"))
     assert saved["fit"]["spec"]["fixed"] == {"phi": 0.4}
     assert saved["blocks"] is None and saved["comparison"] is None
 
@@ -175,7 +175,7 @@ def test_fit_auto_compares_shapes_and_keeps_the_best(
     assert code in (0, 2)
     assert "shape comparison" in out
     assert "indistinguishable" in err
-    saved = json.loads(output.read_text())
+    saved = json.loads(output.read_text(encoding="utf-8"))
     assert saved["fit"]["shape_name"] == comparison.best.shape_name == "roll"
     assert saved["fit"]["values"] == pytest.approx(comparison.best.values, abs=1e-9)
     assert [row["shape_name"] for row in saved["comparison"]["rows"]] == [row.shape_name for row in comparison.rows]
@@ -186,7 +186,7 @@ def test_fit_profile_set_uses_mean_and_blocks_fit_each_block(
 ) -> None:
     profiles_path = MD_DATA / "graphite_water_profiles.npz"
     pore_path = MD_DATA / "graphite_pore.json"
-    pore = SlitPore.model_validate_json(pore_path.read_text())
+    pore = SlitPore.model_validate_json(pore_path.read_text(encoding="utf-8"))
     profiles = ProfileSet.load(profiles_path)
 
     output = tmp_path / "mean.json"
@@ -215,7 +215,7 @@ def test_fit_profile_set_uses_mean_and_blocks_fit_each_block(
     expected_blocks = fit_blocks(pore.interface("roll"), profiles, spec)
     assert code in (0, 2)
     assert "mean ± standard error" in out
-    saved = json.loads(blocks_output.read_text())
+    saved = json.loads(blocks_output.read_text(encoding="utf-8"))
     assert saved["fit"]["values"] == pytest.approx(expected.values, abs=1e-9)  # and the fit of the mean profile
     assert [result["values"]["theta"] for result in saved["blocks"]["results"]] == pytest.approx(
         list(expected_blocks.values("theta")), abs=1e-9
@@ -227,7 +227,7 @@ def test_fit_csv_profile_without_metadata(
 ) -> None:
     path = tmp_path / "profile.csv"
     np.savetxt(path, np.column_stack([roll_profile.coordinate_nm, roll_profile.density_per_nm3]), delimiter=",",
-               header="coordinate_nm,density_per_nm3", comments="# ")  # fmt: skip
+               header="coordinate_nm,density_per_nm3", comments="# ", encoding="utf-8")  # fmt: skip
     output = tmp_path / "result.json"
     code, _, err = run_cli(
         capsys,
@@ -435,7 +435,7 @@ def test_profile_derives_slit_from_walls_and_saves_pore_for_fit(
         "-o", str(fit_output),
     )  # fmt: skip
     assert code in (0, 2), err
-    assert json.loads(fit_output.read_text())["fit"]["pore_name"] == "slit"
+    assert json.loads(fit_output.read_text(encoding="utf-8"))["fit"]["pore_name"] == "slit"
 
 
 def test_profile_partial_geometry_is_input_error(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
@@ -470,7 +470,8 @@ def test_run_config_matches_separate_commands(
         "fixed = { phi = 0.4 }\n"
         "bounds = { theta = [100.0, 170.0] }\n"
         "density_bulk_per_nm3 = 30.0\n"
-        'output = "result.json"\n'
+        'output = "result.json"\n',
+        encoding="utf-8",
     )
     code, out, err = run_cli(capsys, "run", str(config))
     expected = fit(
@@ -504,7 +505,8 @@ def test_run_config_builds_profile_from_trajectory(capsys: pytest.CaptureFixture
         "\n"
         "[fit]\n"
         'shape = "roll"\n'
-        "density_bulk_per_nm3 = 5.0\n"
+        "density_bulk_per_nm3 = 5.0\n",
+        encoding="utf-8",
     )
     code, out, err = run_cli(capsys, "run", str(config))
     assert code in (0, 2), err
@@ -528,7 +530,7 @@ def test_run_bad_config_is_input_error(
     capsys: pytest.CaptureFixture[str], tmp_path: Path, body: str, message: str
 ) -> None:
     config = tmp_path / "panda.toml"
-    config.write_text(body)
+    config.write_text(body, encoding="utf-8")
     code, _, err = run_cli(capsys, "run", str(config))
     assert code == 1
     assert message in err
@@ -618,7 +620,7 @@ def test_csv_from_another_program_uses_column_order(
         f"{float(z)!r},{float(rho)!r}"
         for z, rho in zip(roll_profile.coordinate_nm, roll_profile.density_per_nm3, strict=True)
     )
-    path.write_text((header + "\n" if header else "") + rows + "\n")
+    path.write_text((header + "\n" if header else "") + rows + "\n", encoding="utf-8")
     output = tmp_path / "result.json"
     code, _, err = run_cli(capsys, *fit_arguments(path, pore_file), "-o", str(output))
     reference = DensityProfile(coordinate_nm=roll_profile.coordinate_nm, density_per_nm3=roll_profile.density_per_nm3)
@@ -631,7 +633,7 @@ def test_csv_with_wrong_column_count_is_input_error(
     capsys: pytest.CaptureFixture[str], tmp_path: Path, pore_file: Path
 ) -> None:
     path = tmp_path / "profile.csv"
-    path.write_text("1,2,3,4\n2,3,4,5\n")
+    path.write_text("1,2,3,4\n2,3,4,5\n", encoding="utf-8")
     code, _, err = run_cli(capsys, *fit_arguments(path, pore_file))
     assert code == 1
     assert "column(s), expected 2 or 3" in err
@@ -733,7 +735,7 @@ def write_config(directory: Path, pore: str, profile: str, fit_section: str | No
     text = f"[pore]\n{pore}\n[profile]\n{profile}\n"
     if fit_section is not None:
         text += f"[fit]\n{fit_section}\n"
-    config.write_text(text)
+    config.write_text(text, encoding="utf-8")
     return config
 
 
@@ -762,7 +764,7 @@ def test_run_readme_variant_measures_slit_and_resolves_every_path(
     assert code in (0, 2), err
     for name in ("profiles.npz", "pore.json", "result.json", "fit.png"):
         assert (tmp_path / name).exists(), name
-    assert json.loads((tmp_path / "pore.json").read_text())["type"] == "slit"
+    assert json.loads((tmp_path / "pore.json").read_text(encoding="utf-8"))["type"] == "slit"
 
 
 def test_run_checks_shape_and_plot_before_reading_trajectory(
