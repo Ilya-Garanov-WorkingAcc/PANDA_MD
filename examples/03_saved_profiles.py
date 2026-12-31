@@ -20,7 +20,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=None, help="save figures here (needs panda-md[plot])")
     arguments = parser.parse_args()
 
-    pore = panda.SlitPore.model_validate_json((DATA / "graphite_pore.json").read_text())
+    pore = panda.SlitPore.model_validate_json((DATA / "graphite_pore.json").read_text(encoding="utf-8"))
     profiles = panda.ProfileSet.load(DATA / "graphite_water_profiles.npz")
     spec = panda.FitSpec(density_bulk_per_nm3=WATER_DENSITY_BULK)
 

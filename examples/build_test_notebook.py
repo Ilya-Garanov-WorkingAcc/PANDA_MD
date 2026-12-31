@@ -453,21 +453,24 @@ with part("B8. The command line gives the same answer as the API"):
     if shutil.which("panda") is None:
         raise Skip("the panda command is not found in the PATH of this kernel")
     system, pore = graphite["system"], graphite["pore"]
-    (RESULTS / "graphite_pore.json").write_text(json.dumps({"type": "slit", **pore.model_dump(mode="json")}))
+    pore_json = json.dumps({"type": "slit", **pore.model_dump(mode="json")})
+    (RESULTS / "graphite_pore.json").write_text(pore_json, encoding="utf-8")
     command = ["panda", "fit", str(RESULTS / "graphite_water.npz"), "--pore-file", str(RESULTS / "graphite_pore.json"),
                "--shape", "roll", "--rho-bulk", str(system["water_density_bulk"]), "--blocks",
                "-o", str(RESULTS / "graphite_cli.json"), "--plot", str(RESULTS / "graphite_cli_fit.png")]
-    completed = subprocess.run(command, capture_output=True, text=True)
+    cli_env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    completed = subprocess.run(command, capture_output=True, encoding="utf-8", env=cli_env)
     print(completed.stdout[-1500:])
     check("B8", "panda fit: exit code 0 or 2 (2 — flags, e.g. θ near 180° in a block)", completed.returncode in (0, 2),
           f"code {completed.returncode}; {completed.stderr.strip()[:200]}")
-    report = json.loads((RESULTS / "graphite_cli.json").read_text())
+    report = json.loads((RESULTS / "graphite_cli.json").read_text(encoding="utf-8"))
     cli_theta, api_theta = report["fit"]["values"]["theta"], graphite["result"].values["theta"]
     check("B8", "θ from the CLI = θ from the API", abs(cli_theta - api_theta) < 1e-6,
           f"{cli_theta:.4f}° and {api_theta:.4f}°")
     check("B8", "the CLI report has the fits of all blocks",
           len(report["blocks"]["results"]) == graphite["water"].block_count)
-    version = subprocess.run(["panda", "--version"], capture_output=True, text=True).stdout.strip()
+    version = subprocess.run(["panda", "--version"], capture_output=True, encoding="utf-8", env=cli_env)
+    version = version.stdout.strip()
     check("B8", "panda --version", panda.__version__ in version, version)
 """)
 
@@ -538,7 +541,7 @@ for item in CHECKS:
     if item["status"] != "PASS":
         print(f"  {item['status']} [{item['part']}] {item['check']}: {item['detail']}")
 (RESULTS / "report.json").write_text(json.dumps({"panda_version": panda.__version__, "checks": CHECKS},
-                                                 ensure_ascii=False, indent=2))
+                                                 ensure_ascii=False, indent=2), encoding="utf-8")
 print(f"report: {RESULTS / 'report.json'}")
 """)
 

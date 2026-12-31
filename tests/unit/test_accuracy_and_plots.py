@@ -188,7 +188,7 @@ def test_save_fit_figure_writes_a_file_without_pyplot_state(tmp_path: Path) -> N
     profile = synthetic_profile(model, {"theta": 120.0, "delta": 0.03, "phi": 0.4}, density_bulk_per_nm3=30.0)
     before = plt.get_fignums()
     save_fit_figure(model.fit(profile, density_bulk_per_nm3=30.0), tmp_path / "fit.svg")
-    assert (tmp_path / "fit.svg").read_text().startswith("<?xml")
+    assert (tmp_path / "fit.svg").read_text(encoding="utf-8").startswith("<?xml")
     assert plt.get_fignums() == before  # no new open pyplot figures
 
 
@@ -199,7 +199,8 @@ def test_only_plotting_imports_matplotlib() -> None:
     offenders = [
         str(path.relative_to(package))
         for path in package.rglob("*.py")
-        if path.parent.name != "plotting" and re.search(r"^\s*(import|from) matplotlib", path.read_text(), re.M)
+        if path.parent.name != "plotting"
+        and re.search(r"^\s*(import|from) matplotlib", path.read_text(encoding="utf-8"), re.M)
     ]
     assert offenders == []
 

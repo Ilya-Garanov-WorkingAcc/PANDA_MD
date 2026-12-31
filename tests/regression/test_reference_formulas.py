@@ -22,7 +22,7 @@ SLIT_WIDTH_NM = 1.0
 
 
 def load(name: str) -> dict[str, Any]:  # Any: the reference JSON structure is described in the generator
-    reference: dict[str, Any] = json.loads((DATA / name).read_text())
+    reference: dict[str, Any] = json.loads((DATA / name).read_text(encoding="utf-8"))
     return reference
 
 

@@ -62,7 +62,7 @@ def main() -> None:
     result = model.fit(profiles.mean(), density_bulk_per_nm3=arguments.density_bulk)
     print(result)
     save(plot_fit(result), arguments.output / "fit.png")
-    (arguments.output / "result.json").write_text(result.model_dump_json(indent=2))
+    (arguments.output / "result.json").write_text(result.model_dump_json(indent=2), encoding="utf-8")
 
     if profiles.block_count > 1:
         blocks = panda.fit_blocks(model, profiles, spec)
