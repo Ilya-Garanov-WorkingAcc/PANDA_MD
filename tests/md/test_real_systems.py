@@ -23,7 +23,7 @@ WATER_DENSITY_BULK = 33.13  # ρ_bulk of water oxygens in the graphite system: 2
 
 
 def load_pore(name: str) -> SlitPore:
-    return SlitPore.model_validate_json((DATA / f"{name}_pore.json").read_text())
+    return SlitPore.model_validate_json((DATA / f"{name}_pore.json").read_text(encoding="utf-8"))
 
 
 HAND_WIDTHS_NM = {  # H from the outermost substrate atoms and the box length from .gro (task 1 and manual calculation)

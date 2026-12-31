@@ -43,7 +43,7 @@ def plot_roll_section(ax: Axes, frame: NpzFile, model: InterfaceModel, values: M
 
 def run(directory: Path, figure: Path, *, detect_equilibration: bool = False) -> None:
     figure.parent.mkdir(parents=True, exist_ok=True)
-    meta = json.loads((directory / "roll_md_metadata.json").read_text())
+    meta = json.loads((directory / "roll_md_metadata.json").read_text(encoding="utf-8"))
     profiles = ProfileSet.load(directory / "roll_md_profiles.npz")
     pore = SlitPore.model_validate(meta["pore"])
     model = pore.interface("roll")
@@ -148,14 +148,16 @@ def run(directory: Path, figure: Path, *, detect_equilibration: bool = False) ->
         delimiter=",",
         header="time_mid_ns,delta_over_H",
         comments="",
+        encoding="utf-8",
     )
-    (figure.parent / "roll_md_fit.json").write_text(json.dumps(summary, indent=2))
+    (figure.parent / "roll_md_fit.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     np.savetxt(
         figure.parent / "roll_md_block_angles.csv",
         np.column_stack((midpoint, angles)),
         delimiter=",",
         header="time_mid_ns,theta_deg",
         comments="",
+        encoding="utf-8",
     )
     print(json.dumps(summary, indent=2))
 

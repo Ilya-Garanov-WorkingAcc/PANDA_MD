@@ -127,7 +127,7 @@ def main() -> None:
                 f"\n### {shape} ({describe(TRUTHS[shape], key)})\n\n{study.table()}\n\n![{shape}](figures/{figure})\n"
             )
             print(f"{key}/{shape}: {time.perf_counter() - started:.0f} s", flush=True)
-    REPORT.write_text("".join(sections))
+    REPORT.write_text("".join(sections), encoding="utf-8")
     print(f"written: {REPORT}")
 
 
